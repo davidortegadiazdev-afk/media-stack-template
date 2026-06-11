@@ -1,0 +1,38 @@
+.DS_Store
+.env
+
+# Runtime state
+*.db
+*.db-shm
+*.db-wal
+*.pid
+*.log
+
+# App-generated directories
+config/*
+!config/.gitkeep
+
+downloads/*
+!downloads/complete/
+!downloads/incomplete/
+downloads/complete/*
+!downloads/complete/.gitkeep
+downloads/incomplete/*
+!downloads/incomplete/.gitkeep
+
+media/*
+!media/movies/
+!media/series/
+media/movies/*
+!media/movies/.gitkeep
+media/series/*
+!media/series/.gitkeep
+
+# Common caches and generated assets
+**/.cache/
+**/Backups/
+**/Cache/
+**/logs/
+**/Logs/
+**/MediaCover/
+**/Sentry/
