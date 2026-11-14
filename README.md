@@ -15,6 +15,10 @@ git clone https://github.com/davidortegadiazdev-afk/media-stack-template.git
 cd media-stack-template
 ```
 
+The cloned folder is the project root. Run the commands below from it: Compose creates and uses `config/` and `storage/` inside this folder; it does not mount folders from its parent.
+
+`compose.yaml` is the shared service definition. Docker Compose also loads an optional local `compose.override.yaml` for machine-specific changes; do not put duplicate service definitions there or commit personal overrides.
+
 ### 2. Create your local environment file
 
 macOS:
