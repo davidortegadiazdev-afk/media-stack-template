@@ -6,11 +6,11 @@ services:
       WEBUI_PORT: 8080
     volumes:
       - ./config/qbittorrent:/config
-      - ./downloads:/downloads
+      - ./storage:/data
     ports:
-      - "${QB_WEBUI_PORT:-8080}:8080"
-      - "${QB_TORRENT_PORT:-6881}:6881"
-      - "${QB_TORRENT_PORT:-6881}:6881/udp"
+      - "${WEB_BIND_IP:-127.0.0.1}:${QB_WEBUI_PORT:-8080}:8080"
+      - "${TORRENT_BIND_IP:-0.0.0.0}:${QB_TORRENT_PORT:-6881}:6881"
+      - "${TORRENT_BIND_IP:-0.0.0.0}:${QB_TORRENT_PORT:-6881}:6881/udp"
     restart: unless-stopped
 
   prowlarr:
@@ -20,7 +20,7 @@ services:
     volumes:
       - ./config/prowlarr:/config
     ports:
-      - "${PROWLARR_PORT:-9696}:9696"
+      - "${WEB_BIND_IP:-127.0.0.1}:${PROWLARR_PORT:-9696}:9696"
     restart: unless-stopped
 
   radarr:
@@ -29,10 +29,9 @@ services:
       TZ: ${TZ:-Europe/Madrid}
     volumes:
       - ./config/radarr:/config
-      - ./media/movies:/movies
-      - ./downloads:/downloads
+      - ./storage:/data
     ports:
-      - "${RADARR_PORT:-7878}:7878"
+      - "${WEB_BIND_IP:-127.0.0.1}:${RADARR_PORT:-7878}:7878"
     restart: unless-stopped
 
   sonarr:
@@ -41,10 +40,9 @@ services:
       TZ: ${TZ:-Europe/Madrid}
     volumes:
       - ./config/sonarr:/config
-      - ./media/series:/series
-      - ./downloads:/downloads
+      - ./storage:/data
     ports:
-      - "${SONARR_PORT:-8989}:8989"
+      - "${WEB_BIND_IP:-127.0.0.1}:${SONARR_PORT:-8989}:8989"
     restart: unless-stopped
 
   jellyseerr:
@@ -55,7 +53,7 @@ services:
     volumes:
       - ./config/jellyseerr:/app/config
     ports:
-      - "${JELLYSEERR_PORT:-5055}:5055"
+      - "${WEB_BIND_IP:-127.0.0.1}:${JELLYSEERR_PORT:-5055}:5055"
     restart: unless-stopped
 
   flaresolverr:
@@ -68,5 +66,5 @@ services:
       LOG_HTML: ${FLARESOLVERR_LOG_HTML:-false}
       CAPTCHA_SOLVER: ${FLARESOLVERR_CAPTCHA_SOLVER:-none}
     ports:
-      - "${FLARESOLVERR_PORT:-8191}:8191"
+      - "${WEB_BIND_IP:-127.0.0.1}:${FLARESOLVERR_PORT:-8191}:8191"
     restart: unless-stopped
