@@ -1,6 +1,6 @@
 # Media Stack Template
 
-Docker Compose template for qBittorrent, Prowlarr, Radarr, Sonarr, and Jellyseerr. The steps below target macOS and Windows with Docker Desktop. Plex runs on the host and is optional.
+Docker Compose template for qBittorrent, Prowlarr, Radarr, Sonarr, and Seerr (formerly Jellyseerr). The steps below target macOS and Windows with Docker Desktop. Plex runs on the host and is optional.
 
 The repository contains no application settings, credentials, downloads, or media. Those are created locally and ignored by Git.
 
@@ -29,7 +29,7 @@ Windows PowerShell:
 Copy-Item .env.example .env
 ```
 
-The defaults are suitable for a local installation. Edit `.env` to change the timezone or ports. Web interfaces bind to `127.0.0.1` by default; keep this setting unless you have a specific, secured remote-access setup.
+The defaults suit Docker Desktop on macOS and Windows. On Linux, set `PUID` and `PGID` in `.env` to the IDs of the user that should own the files. Edit `.env` to change the timezone or ports. Web interfaces bind to `127.0.0.1` by default; keep this setting unless you have a specific, secured remote-access setup.
 
 ### 3. Create the folders used by the containers
 
@@ -38,7 +38,7 @@ Run the command for your operating system from the repository folder.
 macOS:
 
 ```bash
-mkdir -p config/{qbittorrent,prowlarr,radarr,sonarr,jellyseerr}
+mkdir -p config/{qbittorrent,prowlarr,radarr,sonarr,seerr}
 mkdir -p storage/downloads/{complete/movies,complete/series,incomplete}
 mkdir -p storage/media/{movies,series}
 ```
@@ -46,7 +46,7 @@ mkdir -p storage/media/{movies,series}
 Windows PowerShell:
 
 ```powershell
-@("config/qbittorrent", "config/prowlarr", "config/radarr", "config/sonarr", "config/jellyseerr", "storage/downloads/complete/movies", "storage/downloads/complete/series", "storage/downloads/incomplete", "storage/media/movies", "storage/media/series") | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
+@("config/qbittorrent", "config/prowlarr", "config/radarr", "config/sonarr", "config/seerr", "storage/downloads/complete/movies", "storage/downloads/complete/series", "storage/downloads/incomplete", "storage/media/movies", "storage/media/series") | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
 ```
 
 ### 4. Start the stack
@@ -64,7 +64,7 @@ Open the local web interfaces:
 | Prowlarr | <http://localhost:9696> |
 | Radarr | <http://localhost:7878> |
 | Sonarr | <http://localhost:8989> |
-| Jellyseerr | <http://localhost:5055> |
+| Seerr | <http://localhost:5055> |
 
 ## Configure the apps
 
@@ -109,9 +109,9 @@ Add your indexers in Prowlarr. To connect Radarr and Sonarr, open **Settings →
 
 Copy each app's API key from **Settings → General** into Prowlarr, then test and save the connection.
 
-### Jellyseerr (optional)
+### Seerr (optional)
 
-Connect Radarr and Sonarr in Jellyseerr using the same service URLs above and their API keys. If Plex is installed on the host, connect it at:
+Connect Radarr and Sonarr in Seerr using the same service URLs above and their API keys. If Plex is installed on the host, connect it at:
 
 ```text
 http://host.docker.internal:32400

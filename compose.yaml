@@ -1,7 +1,10 @@
 services:
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent@sha256:3ee43a4d08ce4a0108e4c8150f570544a8c4a4a11e2ca95b86d46006547f80d5
+    container_name: qbittorrent
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-Europe/Madrid}
       WEBUI_PORT: 8080
     volumes:
@@ -15,7 +18,10 @@ services:
 
   prowlarr:
     image: lscr.io/linuxserver/prowlarr@sha256:a8fe7b9c502f979146b6d0f22438b825c38e068241bb8a708c473062dffdbb03
+    container_name: prowlarr
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-Europe/Madrid}
     volumes:
       - ./config/prowlarr:/config
@@ -25,7 +31,10 @@ services:
 
   radarr:
     image: lscr.io/linuxserver/radarr@sha256:a360633a3682d41e96f71a07ff36ecbdf2394a9628465b84b0a8437087715b41
+    container_name: radarr
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-Europe/Madrid}
     volumes:
       - ./config/radarr:/config
@@ -36,7 +45,10 @@ services:
 
   sonarr:
     image: lscr.io/linuxserver/sonarr@sha256:37be832b78548e3f55f69c45b50e3b14d18df1b6def2a4994258217e67efb1a1
+    container_name: sonarr
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-Europe/Madrid}
     volumes:
       - ./config/sonarr:/config
@@ -45,19 +57,21 @@ services:
       - "${WEB_BIND_IP:-127.0.0.1}:${SONARR_PORT:-8989}:8989"
     restart: unless-stopped
 
-  jellyseerr:
-    image: fallenbagel/jellyseerr@sha256:4538137bc5af902dece165f2bf73776d9cf4eafb6dd714670724af8f3eb77764
+  seerr:
+    image: ghcr.io/seerr-team/seerr@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
+    container_name: seerr
     environment:
       TZ: ${TZ:-Europe/Madrid}
-      LOG_LEVEL: ${JELLYSEERR_LOG_LEVEL:-info}
+      LOG_LEVEL: ${SEERR_LOG_LEVEL:-info}
     volumes:
-      - ./config/jellyseerr:/app/config
+      - ./config/seerr:/app/config
     ports:
-      - "${WEB_BIND_IP:-127.0.0.1}:${JELLYSEERR_PORT:-5055}:5055"
+      - "${WEB_BIND_IP:-127.0.0.1}:${SEERR_PORT:-5055}:5055"
     restart: unless-stopped
 
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr@sha256:7962759d99d7e125e108e0f5e7f3cdbcd36161776d058d1d9b7153b92ef1af9e
+    container_name: flaresolverr
     profiles:
       - flaresolverr
     environment:

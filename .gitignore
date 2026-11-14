@@ -1,5 +1,18 @@
 .DS_Store
-.env
+.env*
+!.env.example
+/compose.override.yaml
+/backups/
+/media-stack-template/
+/docker-compose.yml
+/jellyseerr/
+/prowlarr/
+/qbittorrent/
+/radarr/
+/sonarr/
+/downloads/
+/media/
+/QUICK_NOTE.md
 
 # Runtime state
 *.db
