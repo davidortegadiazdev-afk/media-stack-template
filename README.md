@@ -1,75 +1,21 @@
 # Media Stack Template
 
-Portable Docker template for `qBittorrent`, `Prowlarr`, `Radarr`, `Sonarr`, and `Jellyseerr` on macOS and Windows.
+Docker Compose template for qBittorrent, Prowlarr, Radarr, Sonarr, and Jellyseerr. The steps below target macOS and Windows with Docker Desktop. Plex runs on the host and is optional.
 
-`Plex` is intentionally not part of this Compose stack. The recommended setup is:
+The repository contains no application settings, credentials, downloads, or media. Those are created locally and ignored by Git.
 
-- `Plex` installed natively on the host machine.
-- The rest of the media stack running in Docker Desktop.
+## Install
 
-This repository is a clean template. It does not include application state, databases, credentials, downloads, or media files.
+### 1. Install Docker and clone the repository
 
-## Services
-
-- `qBittorrent`: torrent client
-- `Prowlarr`: indexer manager
-- `Radarr`: movie automation
-- `Sonarr`: TV automation
-- `Jellyseerr`: request management UI
-- `FlareSolverr`: optional, disabled by default
-
-## Why Plex Stays Outside Docker
-
-- Better host integration on macOS and Windows
-- Fewer issues with local libraries and network discovery
-- Simpler Smart TV playback path
-- Easier hardware transcoding setup
-
-## Prerequisites
-
-- Docker Desktop for macOS or Windows
-- Plex Media Server installed on the host if you want local streaming
-
-## Project Layout
-
-```text
-.
-├── compose.yaml
-├── .env.example
-├── .gitignore
-├── LICENSE
-├── README.md
-├── config/
-└── storage/
-    ├── downloads/
-    │   ├── complete/
-    │   └── incomplete/
-    └── media/
-        ├── movies/
-        └── series/
-```
-
-## Quick Start
-
-1. Clone the repository.
-2. Create `.env` from `.env.example`.
-3. Adjust ports, timezone, or network binding in `.env` if needed.
-4. Create the runtime directories:
-
-macOS:
+Install Docker Desktop, start it, then clone this repository and open a terminal in the cloned folder:
 
 ```bash
-mkdir -p config/{qbittorrent,prowlarr,radarr,sonarr,jellyseerr}
-mkdir -p storage/downloads/{complete,incomplete} storage/media/{movies,series}
+git clone https://github.com/davidortegadiazdev-afk/media-stack-template.git
+cd media-stack-template
 ```
 
-Windows PowerShell:
-
-```powershell
-@("config/qbittorrent", "config/prowlarr", "config/radarr", "config/sonarr", "config/jellyseerr", "storage/downloads/complete", "storage/downloads/incomplete", "storage/media/movies", "storage/media/series") | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
-```
-
-5. Start the stack:
+### 2. Create your local environment file
 
 macOS:
 
@@ -83,114 +29,132 @@ Windows PowerShell:
 Copy-Item .env.example .env
 ```
 
+The defaults are suitable for a local installation. Edit `.env` to change the timezone or ports. Web interfaces bind to `127.0.0.1` by default; keep this setting unless you have a specific, secured remote-access setup.
+
+### 3. Create the folders used by the containers
+
+Run the command for your operating system from the repository folder.
+
+macOS:
+
+```bash
+mkdir -p config/{qbittorrent,prowlarr,radarr,sonarr,jellyseerr}
+mkdir -p storage/downloads/{complete/movies,complete/series,incomplete}
+mkdir -p storage/media/{movies,series}
+```
+
+Windows PowerShell:
+
+```powershell
+@("config/qbittorrent", "config/prowlarr", "config/radarr", "config/sonarr", "config/jellyseerr", "storage/downloads/complete/movies", "storage/downloads/complete/series", "storage/downloads/incomplete", "storage/media/movies", "storage/media/series") | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null }
+```
+
+### 4. Start the stack
+
 ```bash
 docker compose up -d
+docker compose ps
 ```
 
-6. Open the web UIs (localhost by default):
+Open the local web interfaces:
 
-- qBittorrent: `http://localhost:8080`
-- Prowlarr: `http://localhost:9696`
-- Radarr: `http://localhost:7878`
-- Sonarr: `http://localhost:8989`
-- Jellyseerr: `http://localhost:5055`
+| App | URL |
+| --- | --- |
+| qBittorrent | <http://localhost:8080> |
+| Prowlarr | <http://localhost:9696> |
+| Radarr | <http://localhost:7878> |
+| Sonarr | <http://localhost:8989> |
+| Jellyseerr | <http://localhost:5055> |
 
-## Optional FlareSolverr
+## Configure the apps
 
-FlareSolverr is disabled by default. Start it only if you explicitly need it.
+### qBittorrent
 
-```bash
-docker compose --profile flaresolverr up -d
-```
-
-It will be available on `http://localhost:8191`.
-
-## First-Time Configuration
-
-1. Open qBittorrent and finish the initial login.
-
-On first boot, LinuxServer's qBittorrent image generates a temporary admin password. Retrieve it with:
+On first start, the LinuxServer image prints a temporary admin password in its logs:
 
 ```bash
 docker compose logs qbittorrent
 ```
 
-2. In qBittorrent, set:
+Sign in, change the password, then set these paths in qBittorrent's download settings:
 
-- default save path: `/data/downloads/complete`
-- temp path: `/data/downloads/incomplete`
-- category `movies`: `/data/downloads/complete/movies`
-- category `series`: `/data/downloads/complete/series`
+- Default save path: `/data/downloads/complete`
+- Keep incomplete torrents in: `/data/downloads/incomplete`
+- Category `movies` save path: `/data/downloads/complete/movies`
+- Category `series` save path: `/data/downloads/complete/series`
 
-3. In Radarr:
+### Radarr and Sonarr
 
-- root folder: `/data/media/movies`
-- download client host: `qbittorrent`
-- download client port: `8080`
-- completed downloads are visible at `/data/downloads`
+In **Settings → Download Clients**, add qBittorrent to both apps:
 
-4. In Sonarr:
+- Host: `qbittorrent`
+- Port: `8080`
+- Username and password: the qBittorrent credentials you just set
+- Radarr category: `movies`
+- Sonarr category: `series`
 
-- root folder: `/data/media/series`
-- download client host: `qbittorrent`
-- download client port: `8080`
-- completed downloads are visible at `/data/downloads`
+Set the library root folders:
 
-5. In Radarr and Sonarr, enable **Use Hardlinks instead of Copy** in Media Management. Keep downloads and media on the same filesystem. The three containers share one `/data` mount so imports can hardlink completed files into the library while the torrent continues seeding. If hardlinks are unsupported by the host filesystem, the apps fall back to copying.
+- Radarr: `/data/media/movies`
+- Sonarr: `/data/media/series`
 
-6. In Prowlarr, connect applications using Docker service names:
+In each app, open **Settings → Media Management** and enable **Use Hardlinks instead of Copy**. Downloads and libraries must stay on the same filesystem. This Compose file mounts the same `storage` folder as `/data` in qBittorrent, Radarr, and Sonarr so completed downloads can be hardlinked into the library while continuing to seed. If the host filesystem does not support hardlinks, imports use copies instead.
 
-- Radarr URL: `http://radarr:7878`
-- Sonarr URL: `http://sonarr:8989`
+### Prowlarr
 
-7. In Jellyseerr, connect:
+Add your indexers in Prowlarr. To connect Radarr and Sonarr, open **Settings → Apps**, add each app, and use:
 
 - Radarr URL: `http://radarr:7878`
 - Sonarr URL: `http://sonarr:8989`
-- Plex base URL: `http://host.docker.internal:32400`
 
-If `host.docker.internal` does not work in your environment, use the host machine LAN IP instead.
+Copy each app's API key from **Settings → General** into Prowlarr, then test and save the connection.
 
-## Plex on the Host
+### Jellyseerr (optional)
 
-Recommended Plex library locations if you keep everything inside this repository:
+Connect Radarr and Sonarr in Jellyseerr using the same service URLs above and their API keys. If Plex is installed on the host, connect it at:
 
-- movies: `storage/media/movies`
-- series: `storage/media/series`
+```text
+http://host.docker.internal:32400
+```
 
-On macOS or Windows, point Plex to the host paths for those folders.
+### FlareSolverr (optional)
 
-For Smart TV playback:
+Start FlareSolverr only if an indexer requires it:
 
-- keep the TV and host on the same network
-- sign in to the same Plex account
-- allow Plex through the host firewall if needed
+```bash
+docker compose --profile flaresolverr up -d
+```
 
-## Notes
+In Prowlarr, configure its FlareSolverr proxy as `http://flaresolverr:8191`.
 
-- This template uses relative bind mounts so the stack can be cloned anywhere.
-- `PUID` and `PGID` are intentionally omitted for better portability across Docker Desktop.
-- Web interfaces bind to `127.0.0.1` by default. Set `WEB_BIND_IP` in `.env` only if you intentionally need remote access; protect exposed interfaces with a firewall or authenticated reverse proxy.
-- qBittorrent's peer port binds to all host interfaces by default so peers can connect. Restrict it in `.env` or your host firewall if needed.
-- Keep the shared `/data` mount intact. Mounting downloads and media as separate container paths can prevent hardlinks.
-- Images are pinned by digest for reproducibility.
+## Network and security
 
-## Updating Images
+- Web interfaces are available only from the host by default. To expose them remotely, change `WEB_BIND_IP` in `.env` and secure access with a firewall or authenticated reverse proxy.
+- qBittorrent's peer port (`6881` TCP/UDP by default) binds to all host interfaces. Allow or forward it only if needed for incoming peer connections.
+- Do not commit `.env` or runtime files under `config/` or `storage/`. The tracked `.gitkeep` files only preserve the empty folder structure.
 
-Image digests are pinned on purpose. To update later:
+## Data layout
 
-1. Choose the new image versions you want.
-2. Replace the digests in `compose.yaml`.
-3. Run `docker compose pull`.
-4. Restart the stack.
+```text
+config/                         # App settings and databases (private)
+storage/
+├── downloads/
+│   ├── complete/
+│   │   ├── movies/
+│   │   └── series/
+│   └── incomplete/
+└── media/
+    ├── movies/
+    └── series/
+```
 
-## What This Repo Does Not Store
+If Plex runs on the host, add `storage/media/movies` and `storage/media/series` as its libraries.
 
-- Plex configuration
-- app databases
-- API keys
-- passwords
-- downloads
-- media libraries
+## Maintenance
 
-That keeps the repository safe to publish and easy to reuse.
+Images are pinned by digest. To update one, replace its digest in `compose.yaml`, then run:
+
+```bash
+docker compose pull
+docker compose up -d
+```
